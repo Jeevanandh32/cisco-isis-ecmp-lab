@@ -1,0 +1,23 @@
+R3 console excerpts | spacing normalized, route legend omitted
+
+R3#show isis neighbors
+Tag CORE:
+System Id  Type Interface IP Address  State Holdtime Circuit Id
+R1         L2   Gi0/1     10.0.13.1   UP    29       01
+
+R3#show isis database
+Tag CORE:
+IS-IS Level-2 Link State Database:
+LSPID          LSP Seq Num  LSP Checksum  LSP Holdtime/Rcvd  ATT/P/OL
+R1.00-00       0x00000008   0x40E1        1137/1199          0/0/0
+R3.00-00    *  0x00000004   0x8B84        1138/*             0/0/0
+
+R3#show ip route isis
+i L2 10.0.12.0/30 [115/30] via 10.0.13.1, 00:00:58, GigabitEthernet0/1
+i L2 10.255.0.1/32 [115/20] via 10.0.13.1, 00:00:58, GigabitEthernet0/1
+
+R3#ping 10.0.13.1
+Type escape sequence to abort.
+Sending 5, 100-byte ICMP Echos to 10.0.13.1, timeout is 2 seconds:
+!!!!!
+Success rate is 100 percent (5/5), round-trip min/avg/max = 1/1/1 ms
