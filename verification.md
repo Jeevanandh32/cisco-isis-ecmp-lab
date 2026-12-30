@@ -23,6 +23,23 @@ show ip route isis
 
 Expect two UP Level 2 neighbors per router and LSPs from all three routers. For a missing adjacency, compare VLAN tags, point-to-point settings and circuit levels on both ends.
 
+## R1 ECMP and VRF checks
+
+Run on R1 in privileged EXEC mode. Compare the results with [R1 forwarding](evidence/r1-ecmp.md) and [VRF-Lite](evidence/vrf-lite.md).
+
+```text
+show ip route 10.255.0.3
+show ip cef 10.255.0.3 detail
+show ip cef exact-route 10.255.0.1 10.255.0.3
+show ip cef exact-route 10.0.12.1 10.255.0.3
+show ip cef exact-route 10.0.13.1 10.255.0.3
+show vrf
+show ip arp vrf TEST
+show ip arp vrf CUSTOMER-B
+ping vrf TEST 172.16.0.2 repeat 10
+ping vrf CUSTOMER-B 172.16.0.2 repeat 10
+```
+
 ## 3. Compare R3 routes and forwarding
 
 ```text
