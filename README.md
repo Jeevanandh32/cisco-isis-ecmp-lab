@@ -1,6 +1,6 @@
 # IS-IS and ECMP on physical Cisco routers
 
-![IS-IS ECMP: a direct R1–R3 link at cost 20 against a two-hop path through R2 at 10 + 10, on three Cisco 1921 routers and a Catalyst 3560](docs/cover.png)
+![IS-IS ECMP on three Cisco 1921 routers and a Catalyst 3560: R1 holds two equal-cost next hops to R3 (direct at cost 20, via R2 at 10 + 10), the source IP selects the CEF path, and one /30 is reused in two VRFs](docs/cover.png)
 
 [Jeevanandh Ravi](https://github.com/Jeevanandh32) · [portfolio](https://jeevanandh32.github.io/) · 3 Cisco 1921 routers · Catalyst 3560-8PC-S · IOS 15.5(3)M5 on R1
 
@@ -11,10 +11,10 @@
 | Stage | What | Result |
 |---|---|---|
 | 1. Baseline | R1–R3 direct link only, R2 isolated | ✅ Level 2 adjacency UP on Gi0/1. R3 learned 10.255.0.1/32 at cost 20 via 10.0.13.1. 5 of 5 pings at 1 ms. [Console excerpts](evidence/r3-baseline.txt) |
-| 2. Add R2 | R1 neighbor table | R2 and R3 both UP at Level 2 |
-| 3. ECMP | R1 route and forwarding tables | [Two next hops, equal weights](evidence/r1-ecmp.md) |
-| 4. VRF-Lite | Identical /30 on two VLANs | [Both VRFs reached R2](evidence/vrf-lite.md). Global ping returned 0/5. |
-| 5. Failover | Direct link loss | Inconclusive. No link-down event was captured during the 10,000-probe run. |
+| 2. Add R2 | R1 neighbor table | ✅ R2 and R3 both UP at Level 2 |
+| 3. ECMP | R1 route and forwarding tables | ✅ [Two next hops at cost 20, traffic share 1 each](evidence/r1-ecmp.md). CEF sent the loopback-sourced lookup out Gi0/1 and the 10.0.12.1-sourced lookup out Gi0/0. |
+| 4. VRF-Lite | Identical /30 on two VLANs | ✅ [Both VRFs reached R2](evidence/vrf-lite.md) (TEST 10/10, CUSTOMER-B 9/10 with a cold ARP cache). The global-table control got no replies. |
+| 5. Failover | Direct link loss | ⏳ Inconclusive. No link-down event was captured during the 10,000-probe run. |
 
 ## Physical wiring
 

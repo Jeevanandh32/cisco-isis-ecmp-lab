@@ -9,6 +9,7 @@ OUT = pathlib.Path(__file__).with_name("cover.svg")
 W, H = 2560, 1280
 FONT = "Inter, Helvetica Neue, Helvetica, Arial, sans-serif"
 CISCO, DIRECT, VIA, SW, GOLD = "#049fd9", "#22c55e", "#38bdf8", "#a78bfa", "#facc15"
+VRF = "#fb923c"
 MUTED, SOFT = "#8ea3c4", "#cdd7e6"
 parts = []
 
@@ -54,12 +55,12 @@ for y in range(0, H, 64):
 text(128, 160, "PHYSICAL CISCO LAB · IS-IS LEVEL 2 · ECMP", 34, MUTED, 700, spacing=5)
 parts.append('<text x="122" y="350" font-size="164" font-weight="800" letter-spacing="-3">'
              '<tspan fill="#ffffff">IS-IS</tspan><tspan fill="url(#gTitle)" dx="44">ECMP</tspan></text>')
-text(128, 452, "Can a two-hop path through R2 share traffic", 48, SOFT)
-text(128, 516, "<tspan font-weight='700' fill='#ffffff'>with a direct link?</tspan>", 48, SOFT)
-text(128, 590, "Direct cost 20 against 10 + 10 via R2, built on", 38, MUTED)
-text(128, 638, "real routers with a console cable and a switch.", 38, MUTED)
+text(128, 452, "A two-hop path through R2 ties with", 48, SOFT)
+text(128, 516, "<tspan font-weight='700' fill='#ffffff'>a direct link at cost 20.</tspan>", 48, SOFT)
+text(128, 590, "Both next hops sit in R1's CEF table, built on", 38, MUTED)
+text(128, 638, "real Cisco routers, plus a VRF-Lite overlap test.", 38, MUTED)
 px = 128
-for lbl, dot in (("3 × Cisco 1921", CISCO), ("Catalyst 3560", SW), ("IOS 15.5", VIA), ("IS-IS · CEF", DIRECT)):
+for lbl, dot in (("3 × Cisco 1921", CISCO), ("Catalyst 3560", SW), ("IS-IS · CEF", DIRECT), ("VRF-Lite", VRF)):
     w = 24 * len(lbl) * 0.56 + 76
     box(px, 690, w, 64, "#33415c", "#121c30", 1, 2, 32)
     parts.append(f'<circle cx="{px + 32}" cy="722" r="8" fill="{dot}"/>')
@@ -75,6 +76,7 @@ link("M1960,210 L1960,330", SW, 8, "18 12")                       # R2 - SW1 tru
 link("M1820,460 L1690,610", VIA, 8)                               # SW1 - R1 (VLAN 12)
 link("M2100,460 L2230,610", VIA, 8)                               # SW1 - R3 (VLAN 23)
 link("M1660,750 L1660,880 L2260,880 L2260,750", DIRECT, 8)        # R1 - R3 direct
+link("M1500,680 L1440,680 L1440,140 L1800,140", VRF, 6, "14 12", 0.85)  # R1 - R2 VRF trunk
 
 router(1800, 70, "R2", "Gi0/0.12 · Gi0/0.23", VIA, "#0f2a52")
 box(1740, 330, 440, 130, SW, "#221a3d", 0.9)
@@ -87,19 +89,22 @@ text(2000, 278, "dot1Q trunk", 24, "#d6ccf5", 600)
 label(1640, 520, "VLAN 12 · cost 10", VIA)
 label(2280, 520, "VLAN 23 · cost 10", VIA)
 label(1960, 880, "direct Gi0/1 · cost 20", DIRECT)
+label(1612, 140, "VRF trunk · VLAN 100 / 200", VRF, 22)
 
 # the question, between R1 and R3
-text(1960, 672, "both paths", 26, MUTED, 500, "middle")
+text(1960, 672, "2 next hops", 26, MUTED, 500, "middle")
 text(1960, 722, "cost 20", 40, "#ffffff", 800, "middle")
 
 # ---------- bottom: status cards ----------
 cards = [
-    (f'<tspan fill="{DIRECT}">20</tspan><tspan fill="{MUTED}" dx="18">=</tspan>'
-     f'<tspan fill="{VIA}" dx="18">10+10</tspan>', "Equal-cost design", "direct link vs two hops via R2", DIRECT),
-    (f'<tspan fill="{CISCO}">L2</tspan><tspan fill="{MUTED}" dx="18">UP</tspan>', "R1–R3 adjacency",
-     "measured on the R3 console", CISCO),
-    (f'<tspan fill="{VIA}">1 ms</tspan>', "Direct-link RTT", "5 of 5 pings to 10.0.13.1", VIA),
-    (f'<tspan fill="{GOLD}">Next</tspan>', "Two next hops in CEF", "ECMP and failover still to verify", GOLD),
+    (f'<tspan fill="{DIRECT}">2</tspan><tspan fill="{MUTED}" dx="18">paths</tspan>', "Equal cost in CEF",
+     "direct + via R2, traffic share 1 each", DIRECT),
+    (f'<tspan fill="{VIA}">src IP</tspan>', "Picks the next hop",
+     "exact-route: Gi0/1 vs Gi0/0 to R3", VIA),
+    (f'<tspan fill="{VRF}">2</tspan><tspan fill="{MUTED}" dx="18">VRFs</tspan>', "Same /30, two customers",
+     "global table control: no replies", VRF),
+    (f'<tspan fill="{GOLD}">Next</tspan>', "Failover timing",
+     "no link-down captured yet", GOLD),
 ]
 for i, (big, title, sub, color) in enumerate(cards):
     x = 128 + i * 584
