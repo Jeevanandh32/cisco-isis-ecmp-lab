@@ -6,6 +6,14 @@
 
 **R1 installed two paths to R3’s loopback at cost 20.** The direct link costs 20 and the two links through R2 cost 10 each. Changing only the source IP selected a different next hop in CEF. A separate VRF-Lite test reached the same address in two customer networks.
 
+## How it works
+
+📖 **[Full walkthrough](docs/walkthrough.md)**: the build step by step, from cables to CEF, with four animations.
+
+![Rack view: SW1, R1, R2, R3 and a planned FortiGate, with the five cables between them](docs/anim-rack.svg)
+
+![Animation: three CEF lookups on R1 with the same destination and different sources take different paths](docs/anim-ecmp.svg)
+
 ## At a glance
 
 | Stage | What | Result |
@@ -66,7 +74,8 @@ The lab uses one USB serial cable moved between devices. Router-generated pings 
 | [`verification.md`](verification.md) | Step-by-step checks: VLANs, adjacencies, routes and CEF, failover |
 | [`evidence/`](evidence/) | R3 baseline, R1 ECMP lookups, VRF-Lite tests and [management-plane status](evidence/management-plane.md) |
 | [`docs/troubleshooting.md`](docs/troubleshooting.md) | 11 real problems from the build and how each was resolved |
-| [`docs/`](docs/) | Cover image and its generator (`python3 cover.py && rsvg-convert cover.svg -o cover.png`) |
+| [`docs/walkthrough.md`](docs/walkthrough.md) | Detailed explanation of every step, with animations |
+| [`docs/`](docs/) | Cover and animations, with their generators (`python3 cover.py`, `python3 animations.py`) |
 
 ## Skills
 
