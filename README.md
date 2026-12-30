@@ -2,7 +2,7 @@
 
 ![IS-IS ECMP on three Cisco 1921 routers and a Catalyst 3560: R1 holds two equal-cost next hops to R3 (direct at cost 20, via R2 at 10 + 10), the source IP selects the CEF path, and one /30 is reused in two VRFs](docs/cover.png)
 
-[Jeevanandh Ravi](https://github.com/Jeevanandh32) · [portfolio](https://jeevanandh32.github.io/) · 3 Cisco 1921 routers · Catalyst 3560-8PC-S · IOS 15.5(3)M5 on R1
+[Jeevanandh Ravi](https://github.com/Jeevanandh32) · [portfolio](https://jeevanandh32.github.io/) · 3 Cisco 1921 routers · Catalyst 3560-8PC-S · IOS 15.5(3)M5 (C1900-UNIVERSALK9-M) on R1 and R2 · 12.2(55)SE12 on SW1
 
 **R1 installed two paths to R3’s loopback at cost 20.** The direct link costs 20 and the two links through R2 cost 10 each. Changing only the source IP selected a different next hop in CEF. A separate VRF-Lite test reached the same address in two customer networks.
 
@@ -37,6 +37,8 @@ flowchart TD
 
 Each router uses Loopback1 at 10.255.0.N/32, where N is the router number. Process CORE runs Level 2 only with wide metrics and point-to-point circuits. R2 separates the two VLANs on one physical port. Both alternate-path segments therefore depend on the same switch and trunk.
 
+**Equal cost is not equal capacity.** The direct path is Gigabit end to end. The path through R2 crosses FastEthernet switch ports, and both of its hops share R2’s single trunk port to SW1. IS-IS treats them as equal at cost 20; a congestion test is planned to show what that means for real traffic.
+
 ## Customer networks
 
 The HWIC-4ESW modules on R1 and R2 carry a separate trunk. Each customer uses the same addresses on its own switch virtual interface (SVI).
@@ -46,7 +48,7 @@ The HWIC-4ESW modules on R1 and R2 carry a separate trunk. Each customer uses th
 | TEST | 100 | 172.16.0.1/30 | 172.16.0.2/30 |
 | CUSTOMER-B | 200 | 172.16.0.1/30 | 172.16.0.2/30 |
 
-Shutting down Vlan100 interrupted TEST. It recovered to 10/10 replies. Customer B still needs a simultaneous check during the outage.
+Configs: [R1](configs/R1-vrf.cfg) and [R2](configs/R2-vrf.cfg). Shutting down Vlan100 interrupted TEST (0/5). It recovered to 10/10 replies. Customer B still needs a simultaneous check during the outage.
 
 ## Reproduce the experiment
 
@@ -60,16 +62,23 @@ The lab uses one USB serial cable moved between devices. Router-generated pings 
 
 | Path | Contents |
 |---|---|
-| [`configs/`](configs/) | IOS snippets for R1, R2, R3 and SW1 (global configuration mode) |
+| [`configs/`](configs/) | IOS snippets for R1, R2, R3 and SW1, plus VRF-Lite for R1 and R2 (global configuration mode) |
 | [`verification.md`](verification.md) | Step-by-step checks: VLANs, adjacencies, routes and CEF, failover |
-| [`evidence/`](evidence/) | R3 baseline, R1 ECMP lookups and VRF-Lite test results |
+| [`evidence/`](evidence/) | R3 baseline, R1 ECMP lookups, VRF-Lite tests and [management-plane status](evidence/management-plane.md) |
+| [`docs/troubleshooting.md`](docs/troubleshooting.md) | 11 real problems from the build and how each was resolved |
 | [`docs/`](docs/) | Cover image and its generator (`python3 cover.py && rsvg-convert cover.svg -o cover.png`) |
 
 ## Skills
 
-IS-IS (Level 2, wide metrics, point-to-point circuits), ECMP and CEF load sharing, metric-based path design, 802.1Q subinterfaces (router-on-a-stick), VLANs and trunking on Catalyst, VRF-Lite, per-VRF ARP, Cisco IOS console work on physical hardware.
+IS-IS (Level 2, wide metrics, point-to-point circuits), ECMP and CEF load sharing, metric-based path design, 802.1Q subinterfaces (router-on-a-stick), VLANs and trunking on Catalyst, VRF-Lite, per-VRF ARP, SSHv2 and Type 9 secrets, configuration backup and rollback, Cisco IOS console work on physical hardware.
 
 ## Next
 
-Verify reverse ECMP on R3 and capture the surviving route during a controlled outage. R1 reports SSHv2 enabled. Management VLAN cabling and end-to-end SSH testing are pending.
-
+| Test | Why |
+|---|---|
+| Unplug the direct link during timestamped probes | Show the adjacency drop, the single surviving next hop in RIB and CEF, convergence time and ECMP restoration |
+| Shut Vlan100 while pinging CUSTOMER-B | Prove one customer's outage does not touch the other |
+| Many flows with interface counters | Measure the real split across the two paths |
+| Congest the FastEthernet path | Show equal cost with unequal capacity |
+| Management VLAN 99, VTY ACL, SSH-only lines | Finish the [management-plane hardening](evidence/management-plane.md) |
+| HSRP / VRRP, QoS, FortiGate 40F | Gateway redundancy, traffic priority and a firewall edge |

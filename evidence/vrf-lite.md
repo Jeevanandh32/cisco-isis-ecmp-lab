@@ -2,6 +2,14 @@
 
 R1 reached 172.16.0.2 in two separate routing contexts. Each context resolved the peer on a different VLAN. The global ping provided a control.
 
+## Step 1: a VRF on one router
+
+Before using the HWIC trunk, R1 got a VRF named TEST with Loopback100 at 192.168.100.1/32. The connected route appeared in the TEST table and not in the global table, and a ping inside the VRF succeeded. This confirmed that the installed IOS image and license support VRF-Lite.
+
+## Step 2: two customers across R1 and R2
+
+Configs: [R1](../configs/R1-vrf.cfg) and [R2](../configs/R2-vrf.cfg).
+
 ## Observed on R1
 
 | Test | Replies | Min / avg / max RTT |
